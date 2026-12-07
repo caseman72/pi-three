@@ -34,22 +34,6 @@ class TestMQTTClient:
             args, kwargs = MockClient.call_args
             assert args[0] == mqtt.CallbackAPIVersion.VERSION2
 
-    def test_client_sets_tls(self, env_vars):
-        """client.tls_set called with ca_certs pointing to system CA bundle."""
-        rc = _load_controller(env_vars)
-
-        with patch("paho.mqtt.client.Client") as MockClient:
-            mock_instance = MagicMock()
-            MockClient.return_value = mock_instance
-            try:
-                rc.main()
-            except Exception:
-                pass
-
-            mock_instance.tls_set.assert_called_once()
-            _, kwargs = mock_instance.tls_set.call_args
-            assert "ca_certs" in kwargs or mock_instance.tls_set.call_args[0]
-
     def test_client_sets_lwt(self, env_vars):
         """will_set called with topic='garage-controller/status', payload='offline', qos=1, retain=True."""
         rc = _load_controller(env_vars)

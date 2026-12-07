@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time cleanup: clear stale retained MQTT topics from HiveMQ broker
+# One-time cleanup: clear stale retained MQTT topics from the MQTT broker
 # Run ONCE after deploying Phase 3 changes and restarting Z2M with new base_topic.
 #
 # Prerequisites:
@@ -13,8 +13,7 @@
 set -euo pipefail
 
 BROKER="${MQTT_BROKER:?MQTT_BROKER must be set (source config.env)}"
-PORT=8883
-CA="/etc/ssl/certs/ca-certificates.crt"
+PORT="${MQTT_PORT:-1883}"
 
 if [ -z "${MQTT_USER:-}" ] || [ -z "${MQTT_PASS:-}" ]; then
     echo "ERROR: MQTT_BROKER, MQTT_USER, and MQTT_PASS must be set."
@@ -49,11 +48,11 @@ echo "Clearing ${#STALE_TOPICS[@]} stale retained topics from ${BROKER}..."
 echo ""
 
 for topic in "${STALE_TOPICS[@]}"; do
-    mosquitto_pub -h "$BROKER" -p "$PORT" --cafile "$CA" \
+    mosquitto_pub -h "$BROKER" -p "$PORT" \
         -u "$MQTT_USER" -P "$MQTT_PASS" \
         -t "$topic" -n -r
     echo "  Cleared: $topic"
 done
 
 echo ""
-echo "Done. Verify with: mosquitto_sub -h $BROKER -p $PORT --cafile $CA -u \$MQTT_USER -P \$MQTT_PASS -t 'zigbee2mqtt/#' -v -W 5"
+echo "Done. Verify with: mosquitto_sub -h $BROKER -p $PORT -u \$MQTT_USER -P \$MQTT_PASS -t 'zigbee2mqtt/#' -v -W 5"

@@ -6,8 +6,9 @@ Raspberry Pi 3B+ garage door controller with Zigbee state sensing and Home Assis
 
 - **HA cover entities** — garage door UI with open/close/stop and live state
 - **Zigbee door state** — Third Reality tilt sensors via Zigbee2MQTT
+- **Dryer vibration sensor** — Third Reality vibration sensor on the same Zigbee network, auto-discovered by HA via Zigbee2MQTT
 - **Dual-door control** — Door 1 via GPIO relay, Door 2 via MQTT to ESP32
-- **HiveMQ Cloud** MQTT with TLS and LWT availability
+- **Local MQTT broker** with LWT availability
 - **Safe GPIO** — BCM 9-27 range only (avoids boot-HIGH on BCM 0-8)
 - **systemd services** — garage-controller + zigbee2mqtt, auto-start, crash recovery
 
@@ -17,7 +18,7 @@ Raspberry Pi 3B+ garage door controller with Zigbee state sensing and Home Assis
 Home Assistant (Mac Mini)
     |
     v
-Cloud MQTT Broker (HiveMQ)
+Local MQTT Broker
     |
     +---> Raspberry Pi 3B+ (Ethernet)
     |         |
@@ -70,6 +71,13 @@ mosquitto_pub -t 'zigbee-garage/bridge/request/permit_join' -m '{"time": 120}'
 
 Press the pairing button on each tilt sensor. Rename in Z2M to `garage_door_1` and `garage_door_2`.
 
+The dryer vibration sensor pairs the same way. Rename it to `dryer`:
+```bash
+mosquitto_pub -t 'zigbee-garage/bridge/request/device/rename' -m '{"from": "0x<ieee_address>", "to": "dryer"}'
+```
+
+No controller changes are needed — Z2M publishes its HA discovery directly.
+
 ## MQTT Topics
 
 | Topic | Direction | Payload |
@@ -79,6 +87,7 @@ Press the pairing button on each tilt sensor. Rename in Z2M to `garage_door_1` a
 | `garage-controller/button/garage_door_2/command` | Broker -> Pi | `PRESS` (forwarded to chamber-remote) |
 | `zigbee-garage/garage_door_1` | Z2M -> Broker | `{"contact": true/false, "battery": N, ...}` |
 | `zigbee-garage/garage_door_2` | Z2M -> Broker | `{"contact": true/false, "battery": N, ...}` |
+| `zigbee-garage/dryer` | Z2M -> Broker | `{"vibration": true/false, "battery": N, "x_axis": N, ...}` |
 | `homeassistant/cover/garage-controller/*/config` | Pi -> Broker | HA cover discovery JSON |
 
 ## Tests
@@ -94,6 +103,7 @@ python3 -m pytest tests/ -v
 - Wireless garage door remote (Liftmaster-compatible)
 - SONOFF Zigbee 3.0 Dongle Lite (EFR32MG21) via USB extension cable
 - 2x Third Reality Garage Door Tilt Sensors (3RDTS01056Z)
+- 1x Third Reality Vibration Sensor (3RVS01031Z, on the dryer, sensitivity set to high)
 - Chamber Remote ESP32 (ESPHome, controls Door 2)
 
 ## License

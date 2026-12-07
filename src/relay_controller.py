@@ -32,7 +32,7 @@ except ImportError:
 # ---------------------------------------------------------------------------
 
 BROKER = ""
-PORT = 8883
+PORT = 1883
 USER = ""
 PASS = ""
 GPIO_DOOR1 = 27
@@ -61,7 +61,7 @@ def load_config():
     global _door_locks
 
     BROKER = os.environ.get("MQTT_BROKER", "")
-    PORT = int(os.environ.get("MQTT_PORT", "8883"))
+    PORT = int(os.environ.get("MQTT_PORT", "1883"))
     USER = os.environ.get("MQTT_USER", "")
     PASS = os.environ.get("MQTT_PASS", "")
     GPIO_DOOR1 = int(os.environ.get("GPIO_DOOR1", "27"))
